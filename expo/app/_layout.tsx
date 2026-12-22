@@ -1,6 +1,7 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
+import { Play_400Regular, Play_700Bold, useFonts } from "@expo-google-fonts/play";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -9,6 +10,7 @@ import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
@@ -17,7 +19,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { ground, navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -57,6 +59,8 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const colors = useThemeColors();
+  const [fontsLoaded, fontError] = useFonts({ Play_400Regular, Play_700Bold });
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -71,7 +75,8 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  // The Play faces are bundled with the app, so this is a few frames; on a load error the system face stands in.
+  if (!entranceReady || (!fontsLoaded && !fontError)) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -86,12 +91,42 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style="auto" />
                 <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
+                  <LovableApiGate>
+                    <Stack
+                      screenOptions={{
+                        headerShown: false,
+                        ...platformStackOptions,
+                      }}
+                    >
+                      <Stack.Screen name="index" />
+                      <Stack.Screen
+                        name="leaderboard"
+                        options={{
+                          title: "Leaderboard",
+                          headerShown: true,
+                          headerShadowVisible: false,
+                          headerBackTitle: "Game",
+                          headerTitleStyle: { fontFamily: "Play_700Bold" },
+                          // The bar takes the sky colour the screen's ground starts with, so the two read as one.
+                          headerStyle: { backgroundColor: ground[scheme][0] },
+                        }}
+                      />
+                      <Stack.Screen
+                        name="rules"
+                        options={{
+                          title: "How to Play",
+                          headerShown: true,
+                          headerShadowVisible: false,
+                          presentation: "formSheet",
+                          sheetAllowedDetents: [0.75, 1],
+                          sheetGrabberVisible: true,
+                          headerTitleStyle: { fontFamily: "Play_700Bold" },
+                          contentStyle: { backgroundColor: colors.card },
+                          ...(Platform.OS === "web" ? { headerStyle: { backgroundColor: colors.card } } : {}),
+                        }}
+                      />
+                    </Stack>
+                  </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

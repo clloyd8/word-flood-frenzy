@@ -24,9 +24,13 @@ export default {
         destructive: { DEFAULT: semantic("destructive"), foreground: semantic("destructive-foreground") },
         border: semantic("border"),
         input: semantic("input"),
+        success: { DEFAULT: semantic("success"), foreground: semantic("success-foreground") },
+        scrim: { DEFAULT: semantic("scrim"), foreground: semantic("scrim-foreground") },
       },
       // Spacing steps (Space and rhythm): gap-item, px-margin, mt-group, pt-pause, …; mirrored as `space` in lib/theme.ts.
       spacing: { inline: "4px", stack: "8px", item: "12px", inset: "16px", margin: "20px", group: "32px", pause: "48px", hero: "96px" },
+      // The loaded Play faces (app/_layout.tsx); weight comes from the face, not font-bold.
+      fontFamily: { play: ["Play_400Regular"], "play-bold": ["Play_700Bold"] },
       borderWidth: { hairline: hairlineWidth() },
       height: { hairline: hairlineWidth() },
       borderRadius: {

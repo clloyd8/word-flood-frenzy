@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "word-flood-frenzy",
+    "name": "Word Flood",
     "slug": "pd5d69b075d4149378c4e07f3d583617c",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "pd5d69b075d4149378c4e07f3d583617c",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,7 +28,8 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store"
     ],
     "android": {
       "package": "app.pd5d69b075d4149378c4e07f3d583617c"

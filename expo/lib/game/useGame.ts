@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { success, tick } from "@/lib/haptics";
+
+import { calculateWordScore } from "./score";
+import { getRandomLetter, isValidWord } from "./words";
+
+export type Cell = { row: number; col: number };
+export type Phase = "idle" | "countdown" | "playing" | "over";
+
+const SIZE = 6;
+const SPAWN_MS = 1250;
+const INVALID_MS = 800;
+
+function emptyGrid(): string[][] {
+  return Array.from({ length: SIZE }, () => Array<string>(SIZE).fill(""));
+}
+
+/** One round of Word Flood. `paused` holds the flood while another screen (rules, leaderboard) is open. */
+export function useGame(paused: boolean) {
+  const [grid, setGrid] = useState<string[][]>(emptyGrid);
+  const [selected, setSelected] = useState<Cell[]>([]);
+  const [invalid, setInvalid] = useState(false);
+  const [validating, setValidating] = useState(false);
+  const [score, setScore] = useState(0);
+  const [words, setWords] = useState<string[]>([]);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const lastAdd = useRef(Date.now());
+  const invalidTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (invalidTimer.current) clearTimeout(invalidTimer.current);
+  }, []);
+
+  // A new letter every 1.25 s, held while a word is being checked or the game is paused.
+  useEffect(() => {
+    if (phase !== "playing" || paused || validating) return;
+    const interval = setInterval(() => {
+      const now = Date.now();
+      if (now - lastAdd.current < SPAWN_MS) return;
+      lastAdd.current = now;
+      const letter = getRandomLetter();
+      const roll = Math.random();
+      setGrid((current) => {
+        const empty: Cell[] = [];
+        current.forEach((line, row) => line.forEach((cell, col) => cell === "" && empty.push({ row, col })));
+        const spot = empty[Math.floor(roll * empty.length)];
+        if (!spot) return current;
+        return current.map((line, row) => (row === spot.row ? line.map((c, col) => (col === spot.col ? letter : c)) : line));
+      });
+    }, 100);
+    return () => clearInterval(interval);
+  }, [phase, paused, validating]);
+
+  const filled = useMemo(() => grid.reduce((n, line) => n + line.filter((c) => c !== "").length, 0), [grid]);
+  const fullness = (filled / (SIZE * SIZE)) * 100;
+
+  useEffect(() => {
+    if (phase === "playing" && filled === SIZE * SIZE) setPhase("over");
+  }, [filled, phase]);
+
+  const currentWord = selected.map((c) => grid[c.row]?.[c.col] ?? "").join("");
+
+  const clearInvalid = useCallback(() => {
+    if (invalidTimer.current) clearTimeout(invalidTimer.current);
+    invalidTimer.current = null;
+    setInvalid(false);
+  }, []);
+
+  const toggleCell = useCallback(
+    (row: number, col: number) => {
+      if (phase !== "playing" || !grid[row]?.[col]) return;
+      tick();
+      if (invalid) {
+        clearInvalid();
+        setSelected([{ row, col }]);
+        return;
+      }
+      setSelected((current) => {
+        const index = current.findIndex((c) => c.row === row && c.col === col);
+        return index !== -1 ? current.slice(0, index) : [...current, { row, col }];
+      });
+    },
+    [phase, grid, invalid, clearInvalid],
+  );
+
+  const clear = useCallback(() => {
+    clearInvalid();
+    setSelected([]);
+  }, [clearInvalid]);
+
+  const submit = useCallback(async () => {
+    if (currentWord.length < 3 || validating || phase !== "playing" || invalid) return;
+    const cells = selected;
+    setValidating(true);
+    const valid = await isValidWord(currentWord);
+    if (valid) {
+      success();
+      setScore((s) => s + calculateWordScore(currentWord));
+      setWords((w) => [...w, currentWord]);
+      setGrid((current) =>
+        current.map((line, row) => line.map((c, col) => (cells.some((s) => s.row === row && s.col === col) ? "" : c))),
+      );
+      setSelected([]);
+    } else {
+      setInvalid(true);
+      invalidTimer.current = setTimeout(() => {
+        setInvalid(false);
+        setSelected([]);
+      }, INVALID_MS);
+    }
+    setValidating(false);
+  }, [currentWord, validating, phase, invalid, selected]);
+
+  /** Start Game and New Game: scores reset now, the board resets when the countdown ends. */
+  const start = useCallback(() => {
+    clearInvalid();
+    setScore(0);
+    setWords([]);
+    setSelected([]);
+    setPhase("countdown");
+  }, [clearInvalid]);
+
+  const countdownDone = useCallback(() => {
+    setGrid(emptyGrid());
+    setSelected([]);
+    lastAdd.current = Date.now();
+    setPhase("playing");
+  }, []);
+
+  return { grid, selected, invalid, validating, score, words, phase, fullness, currentWord, toggleCell, clear, submit, start, countdownDone };
+}

@@ -15,13 +15,13 @@ const baseStyles = "min-h-[44px] items-center justify-center rounded-control px-
 // Tinted pressed state stops at 18% in dark mode: the label falls under 4.5:1 on a card beyond that.
 const variantStyles = {
   default: "bg-primary active:bg-primary/90",
-  tinted: "bg-primary/15 active:bg-primary/20 dark:active:bg-primary/[0.18]",
+  tinted: "bg-foreground/10 active:bg-foreground/15",
   ghost: "active:bg-secondary",
 };
 
 const textVariantStyles = {
-  default: "font-semibold text-primary-foreground",
-  tinted: "font-semibold text-primary",
+  default: "font-play-bold text-primary-foreground",
+  tinted: "font-play-bold text-foreground",
   ghost: "text-primary",
 };
 
