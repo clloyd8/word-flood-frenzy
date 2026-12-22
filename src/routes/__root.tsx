@@ -17,7 +17,7 @@ import appCss from "../styles.css?url";
 
 const TITLE = "Word Flood - The Ultimate Word-Finding Game";
 const DESCRIPTION =
-  "Play Word Flood, the addictive word-finding game by Peddler Digital! Challenge your vocabulary, find words fast, and rise to the top of the leaderboard!";
+  "Play WordFlood—a fun, fast-paced word-finding game. Find as many words as you can before the board fills up!";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -34,7 +34,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/og-image.png" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
