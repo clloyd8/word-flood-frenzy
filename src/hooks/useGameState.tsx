@@ -30,19 +30,20 @@ export const useGameState = (onWordFound: (word: string) => void, resetTrigger: 
       if (now - lastAddTime >= letterSpawnInterval && !isValidating && !isPaused) {
         setGrid((currentGrid) => {
           const newGrid = currentGrid.map(row => [...row]);
-          const emptySpots = [];
+          const emptySpots: [number, number][] = [];
           
           for (let i = 0; i < 6; i++) {
             for (let j = 0; j < 6; j++) {
-              if (!newGrid[i][j]) {
+              if (!newGrid[i]?.[j]) {
                 emptySpots.push([i, j]);
               }
             }
           }
 
-          if (emptySpots.length > 0) {
-            const [row, col] = emptySpots[Math.floor(Math.random() * emptySpots.length)];
-            newGrid[row][col] = getRandomLetter();
+          const spot = emptySpots[Math.floor(Math.random() * emptySpots.length)];
+          const targetRow = spot ? newGrid[spot[0]] : undefined;
+          if (spot && targetRow) {
+            targetRow[spot[1]] = getRandomLetter();
             setLastAddTime(now);
           }
 

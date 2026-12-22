@@ -78,7 +78,7 @@ const Index = () => {
   };
 
   useEffect(() => {
-    const handleGameOver = async (_event: CustomEvent) => {
+    const handleGameOver = async () => {
       setGameOver(true);
       setFloodLevel(100);
       if (score > 0) await saveScore(score);
@@ -87,11 +87,11 @@ const Index = () => {
       setFloodLevel(event.detail.boardFullness);
     };
     const handleOpenRules = () => setShowRules(true);
-    window.addEventListener('gameOver', handleGameOver as EventListener);
+    window.addEventListener('gameOver', handleGameOver);
     window.addEventListener('boardUpdate', handleBoardUpdate as EventListener);
     window.addEventListener('openRules', handleOpenRules);
     return () => {
-      window.removeEventListener('gameOver', handleGameOver as EventListener);
+      window.removeEventListener('gameOver', handleGameOver);
       window.removeEventListener('boardUpdate', handleBoardUpdate as EventListener);
       window.removeEventListener('openRules', handleOpenRules);
     };

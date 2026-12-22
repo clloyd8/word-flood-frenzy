@@ -25,7 +25,7 @@ const GridCell = ({ letter, isSelected, isInvalid = false, onClick }: GridCellPr
           : isSelected
             ? "bg-app-accent text-white shadow-lg scale-105"
             : letter
-              ? "bg-app-card text-app-dark shadow-sm border border-border hover:border-app-accent/40"
+              ? "bg-app-card text-app-dark shadow-xs border border-border hover:border-app-accent/40"
               : "bg-transparent",
       )}
       onClick={handleInteraction}

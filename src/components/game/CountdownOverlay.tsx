@@ -29,7 +29,7 @@ const CountdownOverlay = ({ isActive, onComplete }: CountdownOverlayProps) => {
   if (!isActive) return null;
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-app-dark/70 rounded-xl backdrop-blur-sm">
+    <div className="absolute inset-0 z-30 flex items-center justify-center bg-app-dark/70 rounded-xl backdrop-blur-xs">
       <div
         key={count}
         className="text-6xl font-bold text-white animate-scale-in"

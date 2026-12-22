@@ -34,7 +34,7 @@ const GameGrid = ({ onWordFound, floodLevel, resetTrigger, isPaused = false, sho
   }, [resetTrigger]);
 
   const handleCellClick = (row: number, col: number) => {
-    if (!grid[row][col]) return;
+    if (!grid[row]?.[col]) return;
     // Clear invalid state on new interaction
     if (isInvalid) {
       setIsInvalid(false);
@@ -48,7 +48,7 @@ const GameGrid = ({ onWordFound, floodLevel, resetTrigger, isPaused = false, sho
       setSelectedCells(newSelectedCells);
       setCurrentWord(prev => prev.slice(0, cellIndex));
     } else {
-      setCurrentWord(prev => prev + grid[row][col]);
+      setCurrentWord(prev => prev + (grid[row]?.[col] ?? ""));
       setSelectedCells(prev => [...prev, { row, col }]);
     }
   };
@@ -62,7 +62,8 @@ const GameGrid = ({ onWordFound, floodLevel, resetTrigger, isPaused = false, sho
         setGrid(currentGrid => {
           const newGrid = currentGrid.map(row => [...row]);
           selectedCells.forEach(({ row, col }) => {
-            newGrid[row][col] = "";
+            const target = newGrid[row];
+            if (target) target[col] = "";
           });
           return newGrid;
         });
@@ -107,7 +108,7 @@ const GameGrid = ({ onWordFound, floodLevel, resetTrigger, isPaused = false, sho
       <div className="grid grid-cols-6 gap-1.5 bg-muted/50 p-2.5 rounded-xl relative w-full">
         <FloodOverlay isVisible={hasTriggeredGameOver} />
         {!gameStarted && onStartGame && (
-          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-app-dark/70 rounded-xl backdrop-blur-sm">
+          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-app-dark/70 rounded-xl backdrop-blur-xs">
             <button
               onClick={onStartGame}
               className="px-8 py-4 bg-app-accent hover:bg-app-accent/90 text-white text-xl font-bold rounded-2xl shadow-lg transition-all duration-200 hover:scale-105 active:scale-95"
