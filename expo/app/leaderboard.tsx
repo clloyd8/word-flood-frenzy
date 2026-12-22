@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,19 +7,21 @@ import { SegmentedControl } from "@/components/native";
 import { SunsetGround } from "@/components/SunsetGround";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { type ListLeaderboardOutput, listLeaderboard } from "@/lib/api.gen";
+import { type ListLeaderboardOutput, listLeaderboard, listMyScores } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { isBackendAvailable } from "@/lib/lovable-api";
+import { useSession } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-type Period = "daily" | "allTime";
+type Period = "daily" | "allTime" | "personal";
 type Entry = ListLeaderboardOutput["scores"][number];
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; scores: Entry[] };
 
 const PERIODS: { label: string; value: Period }[] = [
   { label: "Daily", value: "daily" },
   { label: "All Time", value: "allTime" },
+  { label: "Personal Best", value: "personal" },
 ];
 
 function startOfToday(): string {
@@ -36,18 +39,28 @@ export default function LeaderboardScreen() {
 
   const load = useCallback(async (which: Period) => {
     try {
-      const { scores } = await listLeaderboard(which === "daily" ? { since: startOfToday() } : {});
+      const { scores } =
+        which === "personal" ? await listMyScores() : await listLeaderboard(which === "daily" ? { since: startOfToday() } : {});
       setState({ status: "ready", scores });
     } catch {
       setState({ status: "error" });
     }
   }, []);
 
+  const router = useRouter();
+  const { session, loading: sessionLoading } = useSession();
+  // Personal Best belongs to an account, so it waits for sign-in.
+  const needsSignIn = period === "personal" && !sessionLoading && !session;
+
   useEffect(() => {
-    if (!available) return;
+    if (!available || sessionLoading) return;
+    if (period === "personal" && !session) {
+      setState({ status: "ready", scores: [] });
+      return;
+    }
     setState({ status: "loading" });
     load(period);
-  }, [period, load, available]);
+  }, [period, load, available, session, sessionLoading]);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -99,6 +112,10 @@ export default function LeaderboardScreen() {
         ListEmptyComponent={
           !available ? (
             <Message title="The leaderboard isn't available in this preview." />
+          ) : needsSignIn ? (
+            <Message title="Sign in to see your best scores.">
+              <Button onPress={() => router.push("/account")}>Sign In</Button>
+            </Message>
           ) : state.status === "loading" ? (
             <View className="gap-stack">
               {[0, 1, 2, 3, 4].map((row) => (
@@ -110,7 +127,15 @@ export default function LeaderboardScreen() {
               <Button onPress={() => { setState({ status: "loading" }); load(period); }}>Try Again</Button>
             </Message>
           ) : (
-            <Message title={period === "daily" ? "No scores yet today. Finish a round to be the first." : "No scores yet."} />
+            <Message
+              title={
+                period === "daily"
+                  ? "No scores yet today. Finish a round to be the first."
+                  : period === "personal"
+                    ? "No saved scores yet. Finish a round to set your first."
+                    : "No scores yet."
+              }
+            />
           )
         }
       />

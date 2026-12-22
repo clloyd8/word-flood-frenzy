@@ -125,6 +125,34 @@ export default function RootLayout() {
                           ...(Platform.OS === "web" ? { headerStyle: { backgroundColor: colors.card } } : {}),
                         }}
                       />
+                      <Stack.Screen
+                        name="account"
+                        options={{
+                          title: "Account",
+                          headerShown: true,
+                          headerShadowVisible: false,
+                          presentation: "formSheet",
+                          sheetAllowedDetents: [0.75, 1],
+                          sheetGrabberVisible: true,
+                          headerTitleStyle: { fontFamily: "Play_700Bold" },
+                          contentStyle: { backgroundColor: colors.card },
+                          ...(Platform.OS === "web" ? { headerStyle: { backgroundColor: colors.card } } : {}),
+                        }}
+                      />
+                      <Stack.Screen
+                        name="privacy"
+                        options={{
+                          title: "Privacy",
+                          headerShown: true,
+                          headerShadowVisible: false,
+                          presentation: "formSheet",
+                          sheetAllowedDetents: [0.75, 1],
+                          sheetGrabberVisible: true,
+                          headerTitleStyle: { fontFamily: "Play_700Bold" },
+                          contentStyle: { backgroundColor: colors.card },
+                          ...(Platform.OS === "web" ? { headerStyle: { backgroundColor: colors.card } } : {}),
+                        }}
+                      />
                     </Stack>
                   </LovableApiGate>
                 </ExpandHost>

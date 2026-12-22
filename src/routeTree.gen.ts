@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicLeaderboardRouteImport } from './routes/api/public/leaderboard'
 import { Route as ApiPublicScoresRouteImport } from './routes/api/public/scores'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -17,6 +18,11 @@ import { Route as ApiPublicVersionRouteImport } from './routes/api/public/versio
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicLeaderboardRoute = ApiPublicLeaderboardRouteImport.update({
@@ -37,12 +43,14 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/scores': typeof ApiPublicScoresRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/scores': typeof ApiPublicScoresRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -50,6 +58,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/scores': typeof ApiPublicScoresRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -58,18 +67,21 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/api/public/account'
     | '/api/public/leaderboard'
     | '/api/public/scores'
     | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/api/public/account'
     | '/api/public/leaderboard'
     | '/api/public/scores'
     | '/api/public/version'
   id:
     | '__root__'
     | '/'
+    | '/api/public/account'
     | '/api/public/leaderboard'
     | '/api/public/scores'
     | '/api/public/version'
@@ -77,6 +89,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicLeaderboardRoute: typeof ApiPublicLeaderboardRoute
   ApiPublicScoresRoute: typeof ApiPublicScoresRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -89,6 +102,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/leaderboard': {
@@ -117,6 +137,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicLeaderboardRoute: ApiPublicLeaderboardRoute,
   ApiPublicScoresRoute: ApiPublicScoresRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,

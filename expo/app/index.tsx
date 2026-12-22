@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useIsFocused, useRouter } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Pressable, ScrollView, Share, Text as RNText, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,10 +12,14 @@ import { FloodBar } from "@/components/game/FloodBar";
 import { SunsetGround } from "@/components/SunsetGround";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
 import { showInterstitial } from "@/lib/ads";
 import { calculateWordScore } from "@/lib/game/score";
 import { useGame } from "@/lib/game/useGame";
 import { readable } from "@/lib/layout";
+import { setPendingScore, takePendingScore } from "@/lib/pending-score";
+import { SAVE_MESSAGES, saveScore } from "@/lib/save-score";
+import { useSession } from "@/lib/supabase-auth";
 import { useReduceMotion } from "@/lib/motion";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
@@ -40,9 +44,33 @@ export default function GameScreen() {
   const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
 
   const over = game.phase === "over";
+  const toast = useToast();
+  const { session } = useSession();
+  const signedIn = Boolean(session);
+
+  // When a round ends: a signed-in player's score is saved at once; a guest's waits for sign-in.
+  const handledRound = useRef(false);
+  useEffect(() => {
+    if (!over) {
+      handledRound.current = false;
+      return;
+    }
+    if (handledRound.current || game.score <= 0) return;
+    handledRound.current = true;
+    if (signedIn) saveScore(game.score).then((result) => toast.show({ message: SAVE_MESSAGES[result] }));
+    else setPendingScore(game.score);
+  }, [over, game.score, signedIn, toast]);
+
+  // A guest who signs in or signs up gets their last round saved, as on the website.
+  useEffect(() => {
+    if (!signedIn) return;
+    const pending = takePendingScore();
+    if (pending !== null) saveScore(pending).then((result) => toast.show({ message: SAVE_MESSAGES[result] }));
+  }, [signedIn, toast]);
 
   // The between-rounds ad point: only ever after a finished round, never during play.
   const newGame = async () => {
+    setPendingScore(null);
     if (over) await showInterstitial();
     game.start();
   };
@@ -104,6 +132,11 @@ export default function GameScreen() {
                   <Text className="font-play-bold text-success-foreground">Share Score</Text>
                 </Pressable>
               </View>
+              {!signedIn && game.score > 0 ? (
+                <Button variant="tinted" className="min-h-[52px] self-stretch" onPress={() => router.push("/account")}>
+                  Sign in to save score
+                </Button>
+              ) : null}
             </View>
           ) : (
             <View className="gap-item">
@@ -152,6 +185,7 @@ export default function GameScreen() {
           <Action icon="arrow.clockwise" label="New Game" onPress={newGame} />
           <Action icon="questionmark.circle" label="Rules" onPress={() => router.push("/rules")} />
           <Action icon="trophy" android="emoji_events" label="Leaderboard" onPress={() => router.push("/leaderboard")} />
+          <Action icon="person.circle" label={signedIn ? "Account" : "Sign In"} onPress={() => router.push("/account")} />
         </View>
 
         {game.words.length > 0 ? (
@@ -196,7 +230,7 @@ function Action({ icon, android, label, onPress }: ActionProps) {
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="min-h-[52px] min-w-[88px] items-center justify-center gap-inline rounded-control px-stack active:bg-foreground/10"
+      className="min-h-[52px] min-w-[72px] flex-1 items-center justify-center gap-inline rounded-control px-stack active:bg-foreground/10"
     >
       <SymbolView {...symbolProps(icon, android ? { android } : {})} size={22} tintColor={colors.foreground} />
       <Text className="text-[13px] text-foreground">{label}</Text>
