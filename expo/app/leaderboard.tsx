@@ -10,6 +10,7 @@ import { Text } from "@/components/ui/Text";
 import { type ListLeaderboardOutput, listLeaderboard, listMyScores } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { isBackendAvailable } from "@/lib/lovable-api";
+import { SAMPLE_LEADERBOARD, useSampleData } from "@/lib/sample-data";
 import { useSession } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -35,9 +36,15 @@ export default function LeaderboardScreen() {
   const [period, setPeriod] = useState<Period>("daily");
   const [state, setState] = useState<State>({ status: "loading" });
   const [refreshing, setRefreshing] = useState(false);
-  const available = isBackendAvailable();
+  // Sample-data mode (store screenshots) shows made-up players in place of every read.
+  const sample = useSampleData();
+  const available = isBackendAvailable() || sample;
 
   const load = useCallback(async (which: Period) => {
+    if (sample) {
+      setState({ status: "ready", scores: SAMPLE_LEADERBOARD[which] });
+      return;
+    }
     try {
       const { scores } =
         which === "personal" ? await listMyScores() : await listLeaderboard(which === "daily" ? { since: startOfToday() } : {});
@@ -45,22 +52,22 @@ export default function LeaderboardScreen() {
     } catch {
       setState({ status: "error" });
     }
-  }, []);
+  }, [sample]);
 
   const router = useRouter();
   const { session, loading: sessionLoading } = useSession();
   // Personal Best belongs to an account, so it waits for sign-in.
-  const needsSignIn = period === "personal" && !sessionLoading && !session;
+  const needsSignIn = period === "personal" && !sessionLoading && !session && !sample;
 
   useEffect(() => {
-    if (!available || sessionLoading) return;
-    if (period === "personal" && !session) {
+    if (!available || (sessionLoading && !sample)) return;
+    if (period === "personal" && !session && !sample) {
       setState({ status: "ready", scores: [] });
       return;
     }
     setState({ status: "loading" });
     load(period);
-  }, [period, load, available, session, sessionLoading]);
+  }, [period, load, available, session, sessionLoading, sample]);
 
   const refresh = async () => {
     setRefreshing(true);

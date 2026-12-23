@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useIsFocused, useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Pressable, ScrollView, Share, Text as RNText, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
@@ -18,6 +18,7 @@ import { calculateWordScore } from "@/lib/game/score";
 import { useGame } from "@/lib/game/useGame";
 import { readable } from "@/lib/layout";
 import { setPendingScore, takePendingScore } from "@/lib/pending-score";
+import { SAMPLE_ROUNDS, useSampleData } from "@/lib/sample-data";
 import { SAVE_MESSAGES, saveScore } from "@/lib/save-score";
 import { useSession } from "@/lib/supabase-auth";
 import { useReduceMotion } from "@/lib/motion";
@@ -31,7 +32,10 @@ export default function GameScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const focused = useIsFocused();
-  const game = useGame(!focused);
+  // Store screenshots: a sample-data link can open a made-up moment of a round.
+  const sample = useSampleData();
+  const { scene } = useLocalSearchParams<{ scene?: string }>();
+  const game = useGame(!focused, (sample && scene && SAMPLE_ROUNDS[scene]) || null);
   const reduceMotion = useReduceMotion();
 
   // Invalid word: the word box and its tiles shake together.
@@ -55,11 +59,12 @@ export default function GameScreen() {
       handledRound.current = false;
       return;
     }
-    if (handledRound.current || game.score <= 0) return;
+    // A made-up round is never saved.
+    if (handledRound.current || game.score <= 0 || game.staged) return;
     handledRound.current = true;
     if (signedIn) saveScore(game.score).then((result) => toast.show({ message: SAVE_MESSAGES[result] }));
     else setPendingScore(game.score);
-  }, [over, game.score, signedIn, toast]);
+  }, [over, game.score, game.staged, signedIn, toast]);
 
   // A guest who signs in or signs up gets their last round saved, as on the website.
   useEffect(() => {

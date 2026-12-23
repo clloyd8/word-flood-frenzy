@@ -16,8 +16,13 @@ function emptyGrid(): string[][] {
   return Array.from({ length: SIZE }, () => Array<string>(SIZE).fill(""));
 }
 
-/** One round of Word Flood. `paused` holds the flood while another screen (rules, leaderboard) is open. */
-export function useGame(paused: boolean) {
+export type Preset = { phase: Phase; grid: string[][]; selected: Cell[]; words: string[] };
+
+/**
+ * One round of Word Flood. `paused` holds the flood while another screen (rules, leaderboard) is open.
+ * `preset` shows a made-up, frozen moment of a round (store screenshots) until a new game starts.
+ */
+export function useGame(paused: boolean, preset: Preset | null = null) {
   const [grid, setGrid] = useState<string[][]>(emptyGrid);
   const [selected, setSelected] = useState<Cell[]>([]);
   const [invalid, setInvalid] = useState(false);
@@ -25,6 +30,7 @@ export function useGame(paused: boolean) {
   const [score, setScore] = useState(0);
   const [words, setWords] = useState<string[]>([]);
   const [phase, setPhase] = useState<Phase>("idle");
+  const [staged, setStaged] = useState(false);
   const lastAdd = useRef(Date.now());
   const invalidTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -32,9 +38,20 @@ export function useGame(paused: boolean) {
     if (invalidTimer.current) clearTimeout(invalidTimer.current);
   }, []);
 
+  useEffect(() => {
+    if (!preset) return;
+    setGrid(preset.grid);
+    setSelected(preset.selected);
+    setWords(preset.words);
+    setScore(preset.words.reduce((sum, word) => sum + calculateWordScore(word), 0));
+    setInvalid(false);
+    setPhase(preset.phase);
+    setStaged(true);
+  }, [preset]);
+
   // A new letter every 1.25 s, held while a word is being checked or the game is paused.
   useEffect(() => {
-    if (phase !== "playing" || paused || validating) return;
+    if (phase !== "playing" || paused || validating || staged) return;
     const interval = setInterval(() => {
       const now = Date.now();
       if (now - lastAdd.current < SPAWN_MS) return;
@@ -50,7 +67,7 @@ export function useGame(paused: boolean) {
       });
     }, 100);
     return () => clearInterval(interval);
-  }, [phase, paused, validating]);
+  }, [phase, paused, validating, staged]);
 
   const filled = useMemo(() => grid.reduce((n, line) => n + line.filter((c) => c !== "").length, 0), [grid]);
   const fullness = (filled / (SIZE * SIZE)) * 100;
@@ -115,6 +132,7 @@ export function useGame(paused: boolean) {
   /** Start Game and New Game: scores reset now, the board resets when the countdown ends. */
   const start = useCallback(() => {
     clearInvalid();
+    setStaged(false);
     setScore(0);
     setWords([]);
     setSelected([]);
@@ -128,5 +146,5 @@ export function useGame(paused: boolean) {
     setPhase("playing");
   }, []);
 
-  return { grid, selected, invalid, validating, score, words, phase, fullness, currentWord, toggleCell, clear, submit, start, countdownDone };
+  return { staged, grid, selected, invalid, validating, score, words, phase, fullness, currentWord, toggleCell, clear, submit, start, countdownDone };
 }
