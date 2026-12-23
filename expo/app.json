@@ -32,7 +32,8 @@
       "expo-secure-store"
     ],
     "android": {
-      "package": "app.pd5d69b075d4149378c4e07f3d583617c"
+      "package": "app.pd5d69b075d4149378c4e07f3d583617c",
+      "versionCode": 2
     }
   }
 }
