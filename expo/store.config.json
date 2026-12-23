@@ -1,0 +1,33 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "WordFlood: Word Game",
+        "subtitle": "Spell words, score big, climb",
+        "description": "Tap letters, build words, and watch your score climb. WordFlood is a fast word game where every round is a chance to beat your best.\n\nSimple to start. Tap letters to form a word, submit it, and see it land in your list of found words. Invalid guesses are flagged right away, so you can adjust and keep going.\n\nLonger words are worth significantly more points, so the real fun is in hunting for that big find instead of settling for short ones.\n\nWhen a round ends, your score is saved to the leaderboard once you sign in. Check how your best runs stack up, and share your final score with friends to challenge them.\n\nA built-in rules screen explains the scoring and offers tips, so you can learn the basics in a minute and then work on your strategy.\n\nYour account is in your control. You can review the privacy information and delete your account from within the app at any time.\n\nDownload and start your next round.",
+        "keywords": [
+          "puzzle",
+          "letters",
+          "vocabulary",
+          "spelling",
+          "brain",
+          "anagram",
+          "leaderboard",
+          "tiles",
+          "challenge"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "WordFlood: Word Game",
+        "shortDescription": "Tap letters to build words, earn big points for long ones, and track your best.",
+        "fullDescription": "WordFlood is a word game built around one satisfying action: tap letters to form a word and see how many points it earns. Rounds are quick, the controls are simple, and every attempt gives you a reason to try again.\n\nSelect letters in the order you want, then submit your word. If it is not valid, the game lets you know immediately so you can adjust. Each accepted word is added to your list of found words, giving you a running view of your progress during the round.\n\nScoring rewards ambition. Longer words are worth significantly more points, so searching for a bigger find usually beats stringing together a few short ones. The rules screen walks through the scoring and offers tips to help you improve your approach.\n\nWhen a round finishes, a game over screen shows your result. Sign in and your scores are saved to the leaderboard, where you can check your best runs over time. You can also share your score with friends and invite them to beat it.\n\nThe app keeps account controls easy to find. From the account screen you can read the privacy information or delete your account whenever you choose.\n\nIf you enjoy puzzle challenges, vocabulary practice, spelling, or anagram-style letter hunting, this is an easy way to fit a short brain workout into your day. Open it, tap some letters, and see how high you can score."
+      }
+    }
+  }
+}
