@@ -29,5 +29,13 @@
         "fullDescription": "WordFlood is a word game built around one satisfying action: tap letters to form a word and see how many points it earns. Rounds are quick, the controls are simple, and every attempt gives you a reason to try again.\n\nSelect letters in the order you want, then submit your word. If it is not valid, the game lets you know immediately so you can adjust. Each accepted word is added to your list of found words, giving you a running view of your progress during the round.\n\nScoring rewards ambition. Longer words are worth significantly more points, so searching for a bigger find usually beats stringing together a few short ones. The rules screen walks through the scoring and offers tips to help you improve your approach.\n\nWhen a round finishes, a game over screen shows your result. Sign in and your scores are saved to the leaderboard, where you can check your best runs over time. You can also share your score with friends and invite them to beat it.\n\nThe app keeps account controls easy to find. From the account screen you can read the privacy information or delete your account whenever you choose.\n\nIf you enjoy puzzle challenges, vocabulary practice, spelling, or anagram-style letter hunting, this is an easy way to fit a short brain workout into your day. Open it, tap some letters, and see how high you can score."
       }
     }
+  },
+  "lovable": {
+    "appleAppRecord": {
+      "projectId": "d5d69b07-5d41-4937-8c4e-07f3d583617c",
+      "bundleId": "app.pd5d69b075d4149378c4e07f3d583617c",
+      "ascAppId": "6850920212",
+      "firstPushedAt": "2026-12-27T23:21:29Z"
+    }
   }
 }
