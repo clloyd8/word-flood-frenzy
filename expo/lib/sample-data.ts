@@ -65,7 +65,7 @@ function rows(lines: string[]): string[][] {
   return lines.map((line) => line.split("").map((c) => (c === "." ? "" : c)));
 }
 
-/** Two made-up moments of a round, opened with `scene=round` or `scene=over` on the game screen's link. */
+/** Made-up moments of a round, opened with `scene=round`, `scene=rush` or `scene=over` on the game screen's link. */
 export const SAMPLE_ROUNDS: Record<string, SampleRound> = {
   round: {
     phase: "playing",
@@ -78,6 +78,22 @@ export const SAMPLE_ROUNDS: Record<string, SampleRound> = {
       { row: 2, col: 3 },
     ],
     words: ["WAVE", "SHORE", "TIDE", "ISLAND", "BEACH", "CORAL"],
+  },
+  // A late, fast moment: the board is almost flooded and a long word is ready to submit.
+  rush: {
+    phase: "playing",
+    grid: rows(["TREAVK", "MIOSUB", "G.WDRE", "LZHP.N", "JAKCYO", "E.THNC"]),
+    selected: [
+      { row: 0, col: 0 },
+      { row: 0, col: 1 },
+      { row: 0, col: 2 },
+      { row: 0, col: 3 },
+      { row: 1, col: 3 },
+      { row: 1, col: 4 },
+      { row: 2, col: 4 },
+      { row: 2, col: 5 },
+    ],
+    words: ["SUNSET", "LAGOON", "ISLAND", "HARBOR", "CORAL", "SHORE", "BEACH", "OCEAN", "WAVE", "TIDE", "PALM", "REEF", "SAND", "SURF"],
   },
   over: {
     phase: "over",
