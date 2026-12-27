@@ -3,13 +3,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { success, tick } from "@/lib/haptics";
 
 import { calculateWordScore } from "./score";
+import { getLetterSpawnInterval } from "./timing";
 import { getRandomLetter, isValidWord } from "./words";
 
 export type Cell = { row: number; col: number };
 export type Phase = "idle" | "countdown" | "playing" | "over";
 
 const SIZE = 6;
-const SPAWN_MS = 1250;
 const INVALID_MS = 800;
 
 function emptyGrid(): string[][] {
@@ -31,6 +31,7 @@ export function useGame(paused: boolean, preset: Preset | null = null) {
   const [words, setWords] = useState<string[]>([]);
   const [phase, setPhase] = useState<Phase>("idle");
   const [staged, setStaged] = useState(false);
+  const spawnMs = getLetterSpawnInterval(score);
   const lastAdd = useRef(Date.now());
   const invalidTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -49,12 +50,12 @@ export function useGame(paused: boolean, preset: Preset | null = null) {
     setStaged(true);
   }, [preset]);
 
-  // A new letter every 1.25 s, held while a word is being checked or the game is paused.
+  // Letters start 1.25 s apart, get faster every 750 points, and pause during checks or other screens.
   useEffect(() => {
     if (phase !== "playing" || paused || validating || staged) return;
     const interval = setInterval(() => {
       const now = Date.now();
-      if (now - lastAdd.current < SPAWN_MS) return;
+      if (now - lastAdd.current < spawnMs) return;
       lastAdd.current = now;
       const letter = getRandomLetter();
       const roll = Math.random();
@@ -67,7 +68,7 @@ export function useGame(paused: boolean, preset: Preset | null = null) {
       });
     }, 100);
     return () => clearInterval(interval);
-  }, [phase, paused, validating, staged]);
+  }, [phase, paused, validating, staged, spawnMs]);
 
   const filled = useMemo(() => grid.reduce((n, line) => n + line.filter((c) => c !== "").length, 0), [grid]);
   const fullness = (filled / (SIZE * SIZE)) * 100;

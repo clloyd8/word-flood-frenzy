@@ -31,6 +31,7 @@ const RulesDialog = ({ open, onOpenChange }: RulesDialogProps) => {
                   <li>Click letters to form words (minimum 3 letters)</li>
                   <li>Submit valid words to clear those letters from the board</li>
                   <li>New letters will flood the board over time</li>
+                  <li>New letters start at one every 1.25 seconds, arrive 0.10 seconds faster after every 750 points, and never arrive faster than one every 0.65 seconds</li>
                   <li>Game ends when the board fills up completely</li>
                 </ul>
               </div>

@@ -8,6 +8,7 @@ const RULES = [
   "Tap a letter again to take it back",
   "Submit valid words to clear those letters from the board",
   "New letters will flood the board over time",
+  "New letters start at one every 1.25 seconds, arrive 0.10 seconds faster after every 750 points, and never arrive faster than one every 0.65 seconds",
   "Game ends when the board fills up completely",
 ];
 

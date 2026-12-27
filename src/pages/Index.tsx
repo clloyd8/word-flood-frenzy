@@ -119,6 +119,7 @@ const Index = () => {
 
           <FloodIndicator progress={floodLevel} />
           <GameGrid
+            score={score}
             onWordFound={word => {
               const points = calculateWordScore(word);
               setScore(current => current + points);

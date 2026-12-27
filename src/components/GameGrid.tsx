@@ -7,6 +7,7 @@ import FloodOverlay from "./FloodOverlay";
 import CountdownOverlay from "./game/CountdownOverlay";
 
 interface GameGridProps {
+  score: number;
   onWordFound: (word: string) => void;
   floodLevel: number;
   resetTrigger: number;
@@ -17,12 +18,12 @@ interface GameGridProps {
   onStartGame?: () => void;
 }
 
-const GameGrid = ({ onWordFound, floodLevel, resetTrigger, isPaused = false, showCountdown = false, onCountdownComplete, gameStarted = true, onStartGame }: GameGridProps) => {
+const GameGrid = ({ score, onWordFound, floodLevel, resetTrigger, isPaused = false, showCountdown = false, onCountdownComplete, gameStarted = true, onStartGame }: GameGridProps) => {
   const {
     grid, setGrid, currentWord, setCurrentWord,
     selectedCells, setSelectedCells, hasTriggeredGameOver,
     isValidating, setIsValidating, toast
-  } = useGameState(onWordFound, resetTrigger, isPaused);
+  } = useGameState(onWordFound, resetTrigger, score, isPaused);
 
   const [invalidCells, setInvalidCells] = useState<{ row: number; col: number }[]>([]);
   const [isInvalid, setIsInvalid] = useState(false);

@@ -2,8 +2,9 @@
 import { useState, useEffect } from "react";
 import { getRandomLetter, isValidWord } from "@/utils/wordUtils";
 import { useToast } from "@/hooks/use-toast";
+import { getLetterSpawnInterval } from "@/utils/gameTiming";
 
-export const useGameState = (onWordFound: (word: string) => void, resetTrigger: number, isPaused: boolean = false) => {
+export const useGameState = (onWordFound: (word: string) => void, resetTrigger: number, score: number, isPaused: boolean = false) => {
   const [grid, setGrid] = useState<string[][]>(() => 
     Array(6).fill(null).map(() => Array(6).fill(""))
   );
@@ -14,7 +15,7 @@ export const useGameState = (onWordFound: (word: string) => void, resetTrigger: 
   const [isValidating, setIsValidating] = useState(false);
   const { toast } = useToast();
 
-  const letterSpawnInterval = 1250;
+  const letterSpawnInterval = getLetterSpawnInterval(score);
 
   useEffect(() => {
     setGrid(Array(6).fill(null).map(() => Array(6).fill("")));
