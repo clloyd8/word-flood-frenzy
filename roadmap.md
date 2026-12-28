@@ -9,9 +9,13 @@
 - [x] Sign in / Sign up on the existing accounts, with scores saved from the phone (a guest's last score is saved after sign-in)
 - [x] Personal Best on the phone leaderboard
 - [x] In-app account deletion and a privacy summary screen
-- [ ] Turn on Google AdMob. Waits on: AdMob app IDs and ad unit IDs for iPhone and Android, a privacy page and consent prompts.
-- [ ] Store listing, public privacy page and public account-deletion address. Waits on: the decision to submit to the App Store and Google Play.
+- [ ] Turn on Google AdMob. Waits on: AdMob app IDs and ad unit IDs for iPhone and Android, consent prompts. Ad requests must be child-directed and non-personalized, as the privacy policy says.
+- [ ] Store listing. Waits on: the decision to submit to the App Store and Google Play.
 
 ## Website contact page
 
 - [x] /contact page shows the contact email address (no form, no email sending)
+
+## Privacy policy
+
+- [x] Public privacy policy at /privacy (website, phone apps, AdMob, children, data removal by email), linked from the homepage, Contact page and the phone Privacy screen

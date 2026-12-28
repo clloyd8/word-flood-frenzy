@@ -48,12 +48,18 @@ function ContactPage() {
             </a>
           </p>
 
-          <div className="mt-6 text-center">
+          <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-center">
             <Link
               to="/"
               className="text-sm font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-app-orange"
             >
               Back to the game
+            </Link>
+            <Link
+              to="/privacy"
+              className="text-sm font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-app-orange"
+            >
+              Privacy Policy
             </Link>
           </div>
         </div>

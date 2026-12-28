@@ -171,12 +171,18 @@ const Index = () => {
 
         <ScoreBoard score={score} words={words} />
         <Leaderboard />
-        <div className="text-center">
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-center">
           <Link
             to="/contact"
             className="text-sm font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-app-orange"
           >
             Contact WordFlood
+          </Link>
+          <Link
+            to="/privacy"
+            className="text-sm font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-app-orange"
+          >
+            Privacy Policy
           </Link>
         </div>
       </main>
