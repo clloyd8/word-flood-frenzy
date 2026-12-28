@@ -14,7 +14,4 @@
 
 ## Website contact page
 
-- [x] Add the /contact page and homepage link
-- [x] Add secure validation, server submission handling, and private contact_submissions storage
-- [ ] Associate trekbooker.com and wire notifications to nocodecharlie@gmail.com
-- [ ] Verify the form, stored submission, and email delivery
+- [x] /contact page shows the contact email address (no form, no email sending)
