@@ -8,6 +8,20 @@
       "when": 1797975660881,
       "tag": "0000_harden_scores_and_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798489469046,
+      "tag": "0001_create_contact_submissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798489553055,
+      "tag": "0002_lock_down_contact_submissions_grants",
+      "breakpoints": true
     }
   ]
 }

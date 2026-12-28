@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import GameGrid from "@/components/GameGrid";
 import ScoreBoard from "@/components/ScoreBoard";
 import FloodIndicator from "@/components/FloodIndicator";
@@ -170,6 +171,14 @@ const Index = () => {
 
         <ScoreBoard score={score} words={words} />
         <Leaderboard />
+        <div className="text-center">
+          <Link
+            to="/contact"
+            className="text-sm font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-app-orange"
+          >
+            Contact WordFlood
+          </Link>
+        </div>
       </main>
 
 

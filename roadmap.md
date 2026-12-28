@@ -11,3 +11,10 @@
 - [x] In-app account deletion and a privacy summary screen
 - [ ] Turn on Google AdMob. Waits on: AdMob app IDs and ad unit IDs for iPhone and Android, a privacy page and consent prompts.
 - [ ] Store listing, public privacy page and public account-deletion address. Waits on: the decision to submit to the App Store and Google Play.
+
+## Website contact page
+
+- [x] Add the /contact page and homepage link
+- [x] Add secure validation, server submission handling, and private contact_submissions storage
+- [ ] Associate trekbooker.com and wire notifications to nocodecharlie@gmail.com
+- [ ] Verify the form, stored submission, and email delivery
