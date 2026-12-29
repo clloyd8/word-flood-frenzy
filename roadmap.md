@@ -19,3 +19,9 @@
 ## Privacy policy
 
 - [x] Public privacy policy at /privacy (website, phone apps, AdMob, children, data removal by email), linked from the homepage, Contact page and the phone Privacy screen
+
+## Username-only sign-up
+
+- [x] Sign-up and sign-in with username and password only on the website and phone app (older accounts still sign in with their email)
+- [x] Usernames unique whatever the capitals, and inappropriate or reserved names refused by the backend
+- [x] Privacy policy and phone Privacy screen updated: no email collected

@@ -9,10 +9,11 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { supabase } from "@/integrations/supabase/client";
-import { deleteAccount, getMyProfile } from "@/lib/api.gen";
+import { checkUsername, deleteAccount, getMyProfile } from "@/lib/api.gen";
 import { hasPendingScore } from "@/lib/pending-score";
 import { signIn, signOut, useSession } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
+import { signInIdentifierToEmail, USERNAME_MESSAGES, usernameFormatError, usernameToEmail } from "@/lib/username";
 
 type Mode = "signIn" | "signUp";
 const MODES: { label: string; value: Mode }[] = [
@@ -32,7 +33,7 @@ export default function AccountScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: space.margin, paddingBottom: insets.bottom + space.margin, gap: space.inset }}
       >
-        {loading ? <View className="h-[120px] rounded-control bg-muted" /> : session ? <SignedIn email={session.user.email ?? ""} /> : <SignedOut />}
+        {loading ? <View className="h-[120px] rounded-control bg-muted" /> : session ? <SignedIn /> : <SignedOut />}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -42,23 +43,34 @@ function SignedOut() {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("signIn");
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const submit = async () => {
-    const cleanEmail = email.trim();
-    if (mode === "signUp" && !username.trim()) return setError("Choose a username for the leaderboard.");
-    if (!cleanEmail || !password) return setError("Enter your email and password.");
+    const name = username.trim();
+    if (!name || !password) return setError("Enter your username and password.");
+    if (mode === "signUp") {
+      const formatError = usernameFormatError(name);
+      if (formatError) return setError(formatError);
+      if (password.length < 6) return setError("Use a password of at least 6 characters.");
+    }
     setBusy(true);
     setError(null);
     try {
       if (mode === "signIn") {
-        await signIn(cleanEmail, password);
+        await signIn(signInIdentifierToEmail(name), password);
       } else {
+        // The backend enforces the same rules at sign-up; asking first gives a clear reason.
+        const check = await checkUsername({ username: name });
+        if (!check.ok) {
+          // A reason this build doesn't know reads as "not allowed".
+          const reason = check.reason === "format" || check.reason === "taken" ? check.reason : "blocked";
+          setError(USERNAME_MESSAGES[reason]);
+          return;
+        }
         // The username travels with sign-up, as on the website, so the leaderboard profile gets it.
-        const result = await supabase.auth.signUp({ email: cleanEmail, password, options: { data: { username: username.trim() } } });
+        const result = await supabase.auth.signUp({ email: usernameToEmail(name), password, options: { data: { username: name } } });
         if (result.error) throw result.error;
       }
       router.back();
@@ -66,14 +78,14 @@ function SignedOut() {
       const message = e instanceof Error ? e.message.toLowerCase() : "";
       setError(
         message.includes("invalid login")
-          ? "That email and password don't match an account."
+          ? "That username and password don't match an account."
           : message.includes("already registered")
-            ? "That email already has an account. Sign in instead."
+            ? USERNAME_MESSAGES.taken
             : message.includes("password")
               ? "That password can't be used. Try a longer or less common one."
               : mode === "signIn"
                 ? "Couldn't sign you in. Check your connection and try again."
-                : "Couldn't create your account. Check your details and try again.",
+                : "Couldn't create your account. Try another username, or check your connection.",
       );
     } finally {
       setBusy(false);
@@ -85,25 +97,23 @@ function SignedOut() {
       <Text className="text-[17px] leading-6">
         {hasPendingScore()
           ? "Sign in to save the score from your last round to the leaderboard."
-          : "Sign in to save your scores to the leaderboard. Your Word Flood website account works here too."}
+          : "Sign in to save your scores to the leaderboard. Your WordFlood website account works here too."}
       </Text>
       <SegmentedControl options={MODES} value={mode} onChange={(next) => { setMode(next); setError(null); }} />
-      {mode === "signUp" ? (
-        <Field label="Username">
-          <Input value={username} onChangeText={setUsername} placeholder="Choose a username" autoCapitalize="none" autoCorrect={false} textContentType="username" />
-        </Field>
-      ) : null}
-      <Field label="Email">
+      <Field label="Username">
         <Input
-          value={email}
-          onChangeText={setEmail}
-          placeholder="Enter your email"
+          value={username}
+          onChangeText={setUsername}
+          placeholder={mode === "signIn" ? "Enter your username" : "Choose a username"}
           autoCapitalize="none"
           autoCorrect={false}
-          keyboardType="email-address"
-          textContentType="emailAddress"
-          autoComplete="email"
+          maxLength={mode === "signUp" ? 20 : undefined}
+          textContentType="username"
+          autoComplete="username"
         />
+        {mode === "signUp" ? (
+          <Text className="text-[13px] leading-[18px] text-muted-foreground">Other users can see your username. Don't use your real name.</Text>
+        ) : null}
       </Field>
       <Field label="Password">
         <Input
@@ -115,6 +125,9 @@ function SignedOut() {
           autoComplete={mode === "signIn" ? "current-password" : "new-password"}
           onSubmitEditing={submit}
         />
+        {mode === "signUp" ? (
+          <Text className="text-[13px] leading-[18px] text-muted-foreground">Remember your password. It can't be recovered.</Text>
+        ) : null}
       </Field>
       {error ? <Text className="text-[15px] text-destructive">{error}</Text> : null}
       <Button className={busy ? "min-h-[52px] opacity-50" : "min-h-[52px]"} disabled={busy} onPress={submit}>
@@ -125,7 +138,7 @@ function SignedOut() {
   );
 }
 
-function SignedIn({ email }: { email: string }) {
+function SignedIn() {
   const router = useRouter();
   const toast = useToast();
   const [username, setUsername] = useState<string | null>(null);
@@ -155,7 +168,6 @@ function SignedIn({ email }: { email: string }) {
     <>
       <View className="gap-inline">
         <Text className="font-play-bold text-[22px]">{username ?? " "}</Text>
-        <Text className="text-[15px] text-muted-foreground">{email}</Text>
       </View>
       <Text className="text-[17px] leading-6">Your scores are saved to the leaderboard when a round ends.</Text>
       <Button variant="tinted" className="min-h-[52px]" onPress={async () => { await signOut(); router.back(); }}>

@@ -7,7 +7,7 @@ const TITLE = "Privacy Policy | WordFlood";
 const DESCRIPTION =
   "How WordFlood handles your information on wordflood.app and in the iPhone and Android apps, including ads, children's privacy and how to delete your data.";
 const EMAIL = "nocodecharlie@gmail.com";
-const EFFECTIVE_DATE = "December 28, 2026";
+const EFFECTIVE_DATE = "December 29, 2026";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -131,16 +131,21 @@ function PrivacyPage() {
             <Section id="accounts" title="3. Accounts and the leaderboard">
               <p>Creating an account is optional. If you create one, we keep:</p>
               <List>
-                <li>your email address,</li>
-                <li>your password, stored in protected form (we cannot read it),</li>
                 <li>the username you choose,</li>
+                <li>your password, stored in protected form (we cannot read it),</li>
                 <li>the scores you save, with the date and time of each.</li>
               </List>
               <p>
                 Your username and scores are shown on the public leaderboard, which anyone can see
                 on the website and in the apps. Please choose a username that does not reveal your
-                real name or other personal details. Your email address is never shown to other
-                players.
+                real name or other personal details. Usernames that are inappropriate are not
+                allowed.
+              </p>
+              <p>
+                We do not ask for an email address when you create an account. Because of that, a
+                forgotten password cannot be recovered. A small number of accounts created before
+                this change still have the email address they signed up with; it is used only to
+                sign in and is never shown to other players.
               </p>
               <p>
                 If you use the Share Score button, your score and the words you found are passed to
@@ -312,9 +317,10 @@ function PrivacyPage() {
                   parent's or guardian's permission.
                 </li>
                 <li>
-                  An account for a child under that age must be created and managed by a parent or
-                  guardian, using the parent's or guardian's email address and a username that does
-                  not identify the child.
+                  Creating an account asks only for a username and a password, never an email
+                  address, real name, age or contact details. A child under that age should create
+                  an account only with a parent's or guardian's permission, using a username that
+                  does not identify the child.
                 </li>
                 <li>
                   Ads in the apps are requested as child-directed and non-personalized, as described
@@ -397,8 +403,8 @@ function PrivacyPage() {
               </p>
               <p>
                 To use any of these rights, email <Mail subject="Privacy request" />. We will answer
-                within 30 days. We may ask you to write from your account's email address so we can
-                be sure the request is yours.
+                within 30 days. Tell us your username, and we may ask a question or two about the
+                account so we can be sure the request is yours.
               </p>
             </Section>
 
@@ -411,13 +417,14 @@ function PrivacyPage() {
                   website too.
                 </li>
                 <li>
-                  <strong>By email.</strong> Write to <Mail subject="Delete my data" /> from the
-                  email address on your account, with the subject "Delete my data". You do not need
-                  the app installed. We will delete your data within 30 days and confirm by email.
+                  <strong>By email.</strong> Write to <Mail subject="Delete my data" /> with the
+                  subject "Delete my data" and tell us your username. You do not need the app
+                  installed. We may ask a question or two about the account to be sure it is yours.
+                  We will delete your data within 30 days and confirm by email.
                 </li>
               </List>
               <p>
-                Deleting your account removes your email address, password, username and every
+                Deleting your account removes your username, password and every
                 score you saved, including your entries on the leaderboard. This cannot be undone.
                 You can also ask us to delete only some of your data, such as particular scores,
                 without closing your account.

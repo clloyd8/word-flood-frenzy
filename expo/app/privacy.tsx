@@ -14,7 +14,7 @@ const SECTIONS: { title: string; body: string }[] = [
   },
   {
     title: "If you create an account",
-    body: "We keep your email address, your password in protected form, the username you choose, and the scores you save with the time of each. Your username and scores appear on the public leaderboard. Your email is never shown to other players.",
+    body: "We keep the username you choose, your password in protected form, and the scores you save with the time of each. We don't ask for an email address. Your username and scores appear on the public leaderboard, so don't use your real name. A forgotten password can't be recovered.",
   },
   {
     title: "Deleting your data",

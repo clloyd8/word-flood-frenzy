@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { signInIdentifierToEmail } from "@/lib/username";
 
 interface SignInFormProps {
   onSuccess: () => void;
@@ -15,16 +16,16 @@ const SignInForm = ({ onSuccess }: SignInFormProps) => {
   const { toast } = useToast();
   const form = useForm({
     defaultValues: {
-      email: "",
+      username: "",
       password: "",
     },
   });
 
-  const onSubmit = async (values: { email: string; password: string }) => {
+  const onSubmit = async (values: { username: string; password: string }) => {
     setIsLoading(true);
     try {
       const { error } = await supabase.auth.signInWithPassword({
-        email: values.email,
+        email: signInIdentifierToEmail(values.username),
         password: values.password,
       });
 
@@ -35,10 +36,13 @@ const SignInForm = ({ onSuccess }: SignInFormProps) => {
         description: "You've successfully signed in.",
       });
       onSuccess();
-    } catch (error: any) {
+    } catch (error) {
+      const message = error instanceof Error ? error.message.toLowerCase() : "";
       toast({
         title: "Error",
-        description: error.message,
+        description: message.includes("invalid login")
+          ? "That username and password don't match an account."
+          : "Couldn't sign you in. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -51,12 +55,12 @@ const SignInForm = ({ onSuccess }: SignInFormProps) => {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}
-          name="email"
+          name="username"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>Username</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="Enter your email" className="bg-white" {...field} />
+                <Input placeholder="Enter your username" className="bg-white" autoComplete="username" autoCapitalize="none" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -69,7 +73,7 @@ const SignInForm = ({ onSuccess }: SignInFormProps) => {
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="Enter your password" className="bg-white" {...field} />
+                <Input type="password" placeholder="Enter your password" className="bg-white" autoComplete="current-password" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

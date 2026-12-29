@@ -19,9 +19,11 @@ export const Route = createFileRoute("/api/public/username-check")({
         handler: async ({ input, supabase }) => {
           const { data, error } = await supabase.rpc("username_problem", { candidate: input.username.trim() });
           if (error) throw error;
-          const reason = data === "format" || data === "blocked" || data === "taken" ? data : null;
-          if (data && !reason) throw new Error("Unexpected username check result");
-          return { ok: reason === null, reason };
+          if (data === null) return { ok: true, reason: null };
+          if (data === "format") return { ok: false, reason: "format" as const };
+          if (data === "taken") return { ok: false, reason: "taken" as const };
+          if (data === "blocked") return { ok: false, reason: "blocked" as const };
+          throw new Error("Unexpected username check result");
         },
       }),
     ),
