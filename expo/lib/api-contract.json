@@ -259,7 +259,7 @@
     "src/routes/api/public/account.ts": "sha256:958a3248fa9537d6c2bc5f9e98c788e5df8d1308524424f9e5c95f02d497c8f6",
     "src/routes/api/public/leaderboard.ts": "sha256:56d0d81c89f2c5015d9ac47387c506614ed368edb9d310c9d9ddc103219a011f",
     "src/routes/api/public/scores.ts": "sha256:5e9835e4cf9d4800e78ec498c8271de1c7b2550dfb502d97a6b8dc6768c71ee9",
-    "src/routes/api/public/username-check.ts": "sha256:4ae25011b3098f2b0d1bc486f75d5933a996dd207b6db4f33d28a95b21e04626",
+    "src/routes/api/public/username-check.ts": "sha256:1634eb34db3e661e2a3c5958f70009043e99cf453056f61687c40600b0ca4510",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/start.ts": "sha256:8d14a8f08be12af9a8495b4d2479edc1f5f7e35fd549d08b7bab8ad2dd4ab9a1"
   }
