@@ -35,6 +35,17 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface CheckUsernameInput {
+  username: string;
+}
+export interface CheckUsernameOutput {
+  ok: boolean;
+  reason: ("format" | "blocked" | "taken" | "__unknown__") | null;
+}
+export function checkUsername(input: CheckUsernameInput): Promise<CheckUsernameOutput> {
+  return api.get<CheckUsernameOutput>(`/api/public/username-check` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"reason":{"anyOf":{"string":{"enum":["format","blocked","taken"]}}}}}) as CheckUsernameOutput);
+}
+
 export interface DeleteAccountOutput {
   deleted: true | "__unknown__";
 }

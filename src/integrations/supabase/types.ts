@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      allowed_username_terms: {
+        Row: {
+          term: string
+        }
+        ComputedFields: never
+        Insert: {
+          term: string
+        }
+        Update: {
+          term?: string
+        }
+        Relationships: []
+      }
+      blocked_username_terms: {
+        Row: {
+          match_kind: string
+          term: string
+        }
+        ComputedFields: never
+        Insert: {
+          match_kind: string
+          term: string
+        }
+        Update: {
+          match_kind?: string
+          term?: string
+        }
+        Relationships: []
+      }
       contact_submissions: {
         Row: {
           created_at: string
@@ -93,7 +122,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      username_problem: {
+        Args: { candidate: string; ignore_profile?: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

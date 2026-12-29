@@ -15,6 +15,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicLeaderboardRouteImport } from './routes/api/public/leaderboard'
 import { Route as ApiPublicScoresRouteImport } from './routes/api/public/scores'
+import { Route as ApiPublicUsernameCheckRouteImport } from './routes/api/public/username-check'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const ApiPublicScoresRoute = ApiPublicScoresRouteImport.update({
   path: '/api/public/scores',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicUsernameCheckRoute = ApiPublicUsernameCheckRouteImport.update({
+  id: '/api/public/username-check',
+  path: '/api/public/username-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/scores': typeof ApiPublicScoresRoute
+  '/api/public/username-check': typeof ApiPublicUsernameCheckRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/scores': typeof ApiPublicScoresRoute
+  '/api/public/username-check': typeof ApiPublicUsernameCheckRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/leaderboard': typeof ApiPublicLeaderboardRoute
   '/api/public/scores': typeof ApiPublicScoresRoute
+  '/api/public/username-check': typeof ApiPublicUsernameCheckRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/leaderboard'
     | '/api/public/scores'
+    | '/api/public/username-check'
     | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/leaderboard'
     | '/api/public/scores'
+    | '/api/public/username-check'
     | '/api/public/version'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/leaderboard'
     | '/api/public/scores'
+    | '/api/public/username-check'
     | '/api/public/version'
   fileRoutesById: FileRoutesById
 }
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicLeaderboardRoute: typeof ApiPublicLeaderboardRoute
   ApiPublicScoresRoute: typeof ApiPublicScoresRoute
+  ApiPublicUsernameCheckRoute: typeof ApiPublicUsernameCheckRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicScoresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/username-check': {
+      id: '/api/public/username-check'
+      path: '/api/public/username-check'
+      fullPath: '/api/public/username-check'
+      preLoaderRoute: typeof ApiPublicUsernameCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicLeaderboardRoute: ApiPublicLeaderboardRoute,
   ApiPublicScoresRoute: ApiPublicScoresRoute,
+  ApiPublicUsernameCheckRoute: ApiPublicUsernameCheckRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
