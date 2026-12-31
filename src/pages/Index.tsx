@@ -1,3 +1,4 @@
+import type { User } from "@supabase/supabase-js";
 import { useState, useEffect, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
@@ -23,13 +24,26 @@ const Index = () => {
   const [gameOver, setGameOver] = useState(false);
   const [resetTrigger, setResetTrigger] = useState(0);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<User | null>(null);
   const [pendingScore, setPendingScore] = useState<number | null>(null);
   const [showRules, setShowRules] = useState(false);
   const [showCountdown, setShowCountdown] = useState(false);
   const [gameStarted, setGameStarted] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  const [tabHidden, setTabHidden] = useState(false);
+  useEffect(() => {
+    const updateVisibility = () => setTabHidden(document.hidden);
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
+  const handleUserChange = useCallback((next: User | null) => {
+    setUser((current) => (current?.id === next?.id ? current : next));
+  }, []);
+  const handleScoreSaved = useCallback(() => setPendingScore(null), []);
 
   const handleStartOver = () => {
     setScore(0);
@@ -42,7 +56,7 @@ const Index = () => {
 
   const handleCountdownComplete = useCallback(() => {
     setShowCountdown(false);
-    setResetTrigger(prev => prev + 1);
+    setResetTrigger((prev) => prev + 1);
   }, []);
 
   const saveScore = async (finalScore: number) => {
@@ -50,22 +64,24 @@ const Index = () => {
       const { data: sessionData } = await supabase.auth.getSession();
       const session = sessionData?.session;
       if (session?.user?.id) {
-        const { error } = await supabase.from('scores').insert([{
-          user_id: session.user.id,
-          score: finalScore
-        }]);
+        const { error } = await supabase.from("scores").insert([
+          {
+            user_id: session.user.id,
+            score: finalScore,
+          },
+        ]);
         if (error) throw error;
         queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
         toast({
           title: "Score Saved!",
-          description: `Your score of ${finalScore} has been saved to the leaderboard.`
+          description: `Your score of ${finalScore} has been saved to the leaderboard.`,
         });
       } else {
         setPendingScore(finalScore);
         toast({
           title: "Sign in to save score",
           description: "Create an account to compete on the leaderboard!",
-          variant: "destructive"
+          variant: "destructive",
         });
       }
     } catch (error) {
@@ -73,7 +89,7 @@ const Index = () => {
       toast({
         title: "Error Saving Score",
         description: "There was a problem saving your score. Please try again.",
-        variant: "destructive"
+        variant: "destructive",
       });
     }
   };
@@ -88,13 +104,16 @@ const Index = () => {
       setFloodLevel(event.detail.boardFullness);
     };
     const handleOpenRules = () => setShowRules(true);
-    window.addEventListener('gameOver', handleGameOver);
-    window.addEventListener('boardUpdate', handleBoardUpdate as EventListener);
-    window.addEventListener('openRules', handleOpenRules);
+    window.addEventListener("gameOver", handleGameOver);
+    window.addEventListener("boardUpdate", handleBoardUpdate as EventListener);
+    window.addEventListener("openRules", handleOpenRules);
     return () => {
-      window.removeEventListener('gameOver', handleGameOver);
-      window.removeEventListener('boardUpdate', handleBoardUpdate as EventListener);
-      window.removeEventListener('openRules', handleOpenRules);
+      window.removeEventListener("gameOver", handleGameOver);
+      window.removeEventListener(
+        "boardUpdate",
+        handleBoardUpdate as EventListener,
+      );
+      window.removeEventListener("openRules", handleOpenRules);
     };
   }, [score]);
 
@@ -105,15 +124,27 @@ const Index = () => {
         <div className="bg-app-card rounded-2xl shadow-md p-3 relative space-y-3">
           {/* Stats row inside game card */}
           <div className="flex items-center justify-between px-1">
-            <img src={wordFloodLogo} alt="Word Flood" className="h-10 w-10 rounded-lg" />
+            <img
+              src={wordFloodLogo}
+              alt="Word Flood"
+              className="h-10 w-10 rounded-lg"
+            />
             <div className="flex items-center gap-3">
               <div className="text-center">
-                <span className="text-muted-foreground text-[10px] uppercase tracking-wider">Score</span>
-                <div className="text-lg font-bold text-app-green leading-tight">{score}</div>
+                <span className="text-muted-foreground text-[10px] uppercase tracking-wider">
+                  Score
+                </span>
+                <div className="text-lg font-bold text-app-green leading-tight">
+                  {score}
+                </div>
               </div>
               <div className="text-center">
-                <span className="text-muted-foreground text-[10px] uppercase tracking-wider">Words</span>
-                <div className="text-lg font-bold text-foreground leading-tight">{words.length}</div>
+                <span className="text-muted-foreground text-[10px] uppercase tracking-wider">
+                  Words
+                </span>
+                <div className="text-lg font-bold text-foreground leading-tight">
+                  {words.length}
+                </div>
               </div>
             </div>
           </div>
@@ -121,14 +152,20 @@ const Index = () => {
           <FloodIndicator progress={floodLevel} />
           <GameGrid
             score={score}
-            onWordFound={word => {
+            onWordFound={(word) => {
               const points = calculateWordScore(word);
-              setScore(current => current + points);
-              setWords(current => [...current, word]);
+              setScore((current) => current + points);
+              setWords((current) => [...current, word]);
             }}
             floodLevel={floodLevel}
             resetTrigger={resetTrigger}
-            isPaused={showRules || showCountdown || !gameStarted}
+            isPaused={
+              showRules ||
+              showAuthModal ||
+              tabHidden ||
+              showCountdown ||
+              !gameStarted
+            }
             showCountdown={showCountdown}
             onCountdownComplete={handleCountdownComplete}
             gameStarted={gameStarted}
@@ -138,23 +175,43 @@ const Index = () => {
 
         {/* Action Buttons */}
         <div className="flex justify-around items-center bg-app-card rounded-2xl shadow-md px-4 py-3">
-          <button onClick={handleStartOver} className="flex flex-col items-center gap-1 text-muted-foreground hover:text-app-accent transition-colors">
+          <button
+            onClick={handleStartOver}
+            className="flex flex-col items-center gap-1 text-muted-foreground hover:text-app-accent transition-colors"
+          >
             <RefreshCw className="w-5 h-5" />
-            <span className="text-[10px] uppercase tracking-wider font-medium">New Game</span>
+            <span className="text-[10px] uppercase tracking-wider font-medium">
+              New Game
+            </span>
           </button>
-          <button onClick={() => setShowRules(true)} className="flex flex-col items-center gap-1 text-muted-foreground hover:text-app-accent transition-colors">
+          <button
+            onClick={() => setShowRules(true)}
+            className="flex flex-col items-center gap-1 text-muted-foreground hover:text-app-accent transition-colors"
+          >
             <HelpCircle className="w-5 h-5" />
-            <span className="text-[10px] uppercase tracking-wider font-medium">Rules</span>
+            <span className="text-[10px] uppercase tracking-wider font-medium">
+              Rules
+            </span>
           </button>
           {!user ? (
-            <button onClick={() => setShowAuthModal(true)} className="flex flex-col items-center gap-1 text-muted-foreground hover:text-app-accent transition-colors">
+            <button
+              onClick={() => setShowAuthModal(true)}
+              className="flex flex-col items-center gap-1 text-muted-foreground hover:text-app-accent transition-colors"
+            >
               <LogIn className="w-5 h-5" />
-              <span className="text-[10px] uppercase tracking-wider font-medium">Sign In</span>
+              <span className="text-[10px] uppercase tracking-wider font-medium">
+                Sign In
+              </span>
             </button>
           ) : (
-            <button onClick={() => supabase.auth.signOut()} className="flex flex-col items-center gap-1 text-muted-foreground hover:text-app-accent transition-colors">
+            <button
+              onClick={() => supabase.auth.signOut()}
+              className="flex flex-col items-center gap-1 text-muted-foreground hover:text-app-accent transition-colors"
+            >
               <LogOut className="w-5 h-5" />
-              <span className="text-[10px] uppercase tracking-wider font-medium">Sign Out</span>
+              <span className="text-[10px] uppercase tracking-wider font-medium">
+                Sign Out
+              </span>
             </button>
           )}
         </div>
@@ -187,10 +244,16 @@ const Index = () => {
         </div>
       </main>
 
-
       <RulesDialog open={showRules} onOpenChange={setShowRules} />
-      <AuthHandler onUserChange={setUser} pendingScore={pendingScore} onScoreSaved={() => setPendingScore(null)} />
-      <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
+      <AuthHandler
+        onUserChange={handleUserChange}
+        pendingScore={pendingScore}
+        onScoreSaved={handleScoreSaved}
+      />
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+      />
     </div>
   );
 };

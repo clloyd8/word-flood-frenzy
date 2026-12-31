@@ -25,3 +25,10 @@
 - [x] Sign-up and sign-in with username and password only on the website and phone app (older accounts still sign in with their email)
 - [x] Usernames unique whatever the capitals, and inappropriate or reserved names refused by the backend
 - [x] Privacy policy and phone Privacy screen updated: no email collected
+
+## Website sign-in and returning to play
+
+- [x] Stop repeated sign-in subscriptions and save pending scores outside the sign-in callback
+- [x] Pause during sign-in and while away; resume with a full letter interval on website and phone
+- [x] Verified signed-in New Game (real restored session), Play Again, tab return and sign-in pauses; score-saving regression tests and mocked browser checks pass
+- [x] Phone pause checked in Quick view and typechecks/lint pass; native background-and-return remains unverified because simulator relaunch failed
